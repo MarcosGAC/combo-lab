@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.sites-local/
+test-results/
+playwright-report/
+*.local
+
+.qa/
+*.tsbuildinfo
+
