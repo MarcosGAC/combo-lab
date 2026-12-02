@@ -1,6 +1,7 @@
 import { TYPES } from '../domain/elements';
 import type { Element, Pokemon, Team, TeamSlot } from '../domain/types';
 import { artwork } from '../services/pokeapi';
+import { canEquip } from '../domain/tm';
 export const emptySlot = (i: number): TeamSlot => ({
   key: `slot-${i}`,
   pokemon: null,
@@ -56,6 +57,8 @@ export function validTeam(value: unknown): value is Team {
         typeof p.name === 'string' &&
         typeof p.species === 'string' &&
         Array.isArray(p.types) &&
+        p.types.length > 0 &&
+        p.types.length <= 2 &&
         p.types.every((t) => TYPES.includes(t)) &&
         typeof p.image === 'string' &&
         (!p.image ||
@@ -67,17 +70,26 @@ export function validTeam(value: unknown): value is Team {
   });
 }
 export function readTeam(): { team: Team; error?: string } {
+  const restore = (team: Team) => {
+    const normalized = normalizeTeam(team);
+    return {
+      team: normalized,
+      ...(normalized.some((s, i) => s !== team[i])
+        ? { error: 'TMs AOE antigas foram ajustadas aos tipos naturais dos Pokémon.' }
+        : {}),
+    };
+  };
   const shared = new URLSearchParams(location.search).get('team');
   try {
     if (shared) {
       const data = JSON.parse(decodeURIComponent(escape(atob(shared))));
       if (!validTeam(data)) throw new Error();
-      return { team: data };
+      return restore(data);
     }
     const saved = localStorage.getItem(STORAGE);
     if (saved) {
       const data = JSON.parse(saved);
-      if (validTeam(data)) return { team: data };
+      if (validTeam(data)) return restore(data);
     }
   } catch {
     return {
@@ -88,6 +100,13 @@ export function readTeam(): { team: Team; error?: string } {
     };
   }
   return { team: exampleTeam() };
+}
+export function normalizeTeam(team: Team): Team {
+  return team.map((slot) =>
+    slot.pokemon && slot.ability && !canEquip(slot.pokemon, slot.ability)
+      ? { ...slot, ability: slot.pokemon.types[0] ?? null, abilityLocked: false }
+      : slot,
+  );
 }
 export function saveTeam(team: Team) {
   try {

@@ -191,7 +191,7 @@ export function PokemonSearch({
           <span>
             {forms ? 'Formas e variações' : query ? 'Resultados da PokéAPI' : 'Pokémon populares'}
           </span>
-          <span>Habilidades independentes da tipagem natural</span>
+          <span>TM AOE limitada aos tipos naturais</span>
         </div>
         {error && (
           <div role="alert" className="error-message">
@@ -263,8 +263,8 @@ export function PokemonSearch({
           </div>
         )}
         <p className="api-notice">
-          Dados e formas da PokéAPI. Ela não confirma quais habilidades personalizadas cada Pokémon
-          pode equipar.
+          Dados e formas da PokéAPI. A TM AOE só pode ser de um dos tipos naturais do Pokémon
+          selecionado.
         </p>
       </div>
     </>

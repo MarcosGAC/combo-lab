@@ -15,6 +15,7 @@ import { ELEMENTS } from '../domain/elements';
 import { recommend } from '../services/pokeapi';
 import { pokemonName } from '../utils/team';
 import { PokemonImage } from './PokemonImage';
+import { canEquip } from '../domain/tm';
 export function Recommendations({
   team,
   target,
@@ -136,7 +137,10 @@ export function Recommendations({
         </div>
         <p className="suggestion-key">
           <CircleCheck size={12} />
-          <span>Pode fechar o ciclo preservando as outras habilidades. A ordem pode mudar.</span>
+          <span>
+            Pode fechar o ciclo preservando as outras habilidades. Tipos não naturais exigem
+            substituir o Pokémon.
+          </span>
         </p>
         {!busy && suggestions.every((s) => !s.closes) && (
           <p className="amber-note">
@@ -149,12 +153,25 @@ export function Recommendations({
           {slot.abilityLocked && slot.ability !== type ? (
             <span className="muted">Habilidade bloqueada</span>
           ) : (
-            <button className="text-button" onClick={() => onAbility(type)} disabled={busy}>
+            <button
+              className="text-button"
+              onClick={() => onAbility(type)}
+              disabled={busy || !canEquip(slot.pokemon, type)}
+              title={
+                canEquip(slot.pokemon, type)
+                  ? 'Equipar TM AOE'
+                  : 'Escolha um Pokémon deste tipo para substituir o atual'
+              }
+            >
               Usar TM AOE
             </button>
           )}
         </div>
-        <p className="muted recommendation-hint">Afinidade natural para inspirar sua escolha.</p>
+        <p className="muted recommendation-hint">
+          {canEquip(slot.pokemon, type)
+            ? 'TM AOE compatível com os tipos naturais.'
+            : 'Substitua o Pokémon atual por um deste tipo para usar esta TM AOE.'}
+        </p>
         {loading ? (
           <div className="loading-state small-loading">
             <LoaderCircle className="spin" size={20} />
@@ -208,7 +225,7 @@ export function Recommendations({
                 : minimum === 0
                   ? 'Sua equipe tem potencial'
                   : minimum === Infinity
-                    ? 'Bloqueios impedem o ciclo'
+                    ? 'Sem ciclo com os Pokémon atuais'
                     : `${minimum} ${minimum === 1 ? 'alteração' : 'alterações'} para fechar o ciclo`}
             </strong>
           </div>
@@ -218,7 +235,7 @@ export function Recommendations({
               : minimum === 0
                 ? 'Há uma composição válida mantendo suas habilidades atuais.'
                 : minimum === Infinity
-                  ? 'Desbloqueie uma habilidade para explorar alternativas.'
+                  ? 'Troque um Pokémon ou revise os bloqueios para explorar alternativas.'
                   : 'Veja a menor mudança necessária, a melhor ordem e alternativas com ou sem Normal.'}
           </p>
           <button className="button subtle full" onClick={onOptimize} disabled={busy}>
@@ -226,7 +243,8 @@ export function Recommendations({
           </button>
         </div>
         <p className="api-notice">
-          A PokéAPI informa as tipagens naturais, sem validar habilidades personalizadas.
+          A TM AOE é limitada aos tipos naturais informados pela PokéAPI para o Pokémon ou forma
+          selecionada.
         </p>
       </div>
     </aside>

@@ -23,7 +23,7 @@ Os arquivos ficam em `dist/` e podem ser servidos em qualquer hospedagem estáti
 ## Funcionalidades
 
 - Seis espaços, pesquisa por nome ou número com debounce, imagens oficiais, sprites e seleção de variedades e formas cosméticas.
-- TM AOE com tipo selecionável no próprio Pokémon do ciclo e na lateral. Tipos naturais aparecem primeiro, e qualquer um dos 18 tipos pode ser escolhido. Bloqueios separados de Pokémon e habilidade.
+- TM AOE com tipo selecionável no próprio Pokémon do ciclo e na lateral, limitada aos tipos naturais do Pokémon ou forma. Charizard só pode usar Fogo ou Voador. Bloqueios separados de Pokémon e habilidade.
 - Botões de trocar e remover em cada Pokémon das visualizações circular e linear.
 - Busca fixa durante a rolagem: encontre um Pokémon e escolha qual das seis posições substituir, configure a TM AOE e confirme. Espaços vazios são priorizados, e bloqueios são preservados.
 - Reordenação por drag and drop ou pelos botões de subir/descer de cada card.
@@ -60,7 +60,9 @@ A matriz contém 51 reações elementais e 34 transições especiais de Normal, 
 
 O algoritmo usa backtracking com orçamento crescente de alterações, poda por limite inferior e memoização de estados sem solução. Ele esgota os orçamentos menores antes de retornar rotas; limitar a exibição a cinco opções por modo não antecipa o término da busca pela solução ótima. O sexto elemento é sempre validado contra o primeiro.
 
-O mínimo exibido conta **habilidades previamente definidas que precisam mudar**. Reordenar a equipe ou preencher habilidades vazias não conta como alteração. As identidades de todos os Pokémon existentes são sempre preservadas: como as habilidades são independentes das tipagens naturais, trocar um Pokémon não melhora a compatibilidade do grafo. Bloqueios de habilidade restringem os domínios da busca. Bloqueios de Pokémon são respeitados também na substituição manual e nas recomendações.
+O mínimo exibido conta **habilidades previamente definidas que precisam mudar**, mantendo os Pokémon atuais. Reordenar a equipe ou preencher habilidades vazias não conta como alteração. Os tipos naturais de cada Pokémon limitam os domínios da busca, junto com os bloqueios de habilidade. Quando não existe ciclo com esses Pokémon, o planejador informa a impossibilidade; é possível substituí-los usando a pesquisa ou recomendações. Uma TM AOE bloqueada impede substituir o Pokémon por outro que não possua o tipo equipado.
+
+Equipes antigas salvas ou compartilhadas com TMs de tipos não naturais são migradas ao carregar: a TM passa ao primeiro tipo natural, e apenas seu bloqueio incompatível é removido. Os Pokémon e os demais bloqueios são mantidos.
 
 A busca fixa o primeiro integrante como âncora para eliminar rotações equivalentes. Uma assinatura canônica elimina outras duplicatas visuais; o ciclo invertido não é considerado automaticamente equivalente. A opção “Com Normal” exige ao menos um Normal; “Sem Normal” exclui esse tipo.
 
@@ -88,7 +90,7 @@ Esse script usa o Google Chrome instalado e a PokéAPI real. Para outro servidor
 
 Dados de Pokémon: [PokéAPI v2](https://pokeapi.co/docs/v2/). A equipe inicial é um exemplo conhecido com imagens do repositório oficial de sprites da PokéAPI. Todas as buscas, recomendações e formas consultam a API pública. O grafo de combos é local e continua funcionando quando a API está indisponível; buscar novos Pokémon exige rede.
 
-A PokéAPI informa tipos naturais e formas; ela **não confirma habilidades personalizadas equipáveis**. O indicador 6/6 mede compatibilidade teórica: cooldowns, duração das marcas e restrições específicas de combate não foram fornecidos e não são simulados.
+A PokéAPI informa tipos naturais e formas, que definem quais tipos de TM AOE cada Pokémon pode equipar. As reações continuam sendo regras locais. O indicador 6/6 mede compatibilidade teórica: cooldowns, duração das marcas e restrições específicas de combate não foram fornecidos e não são simulados.
 
 A equipe é salva neste navegador; limpar os dados do navegador remove esse salvamento. O link compartilhado contém uma cópia da equipe e dos bloqueios, sem depender de servidor. O tamanho do link é de alguns kilobytes.
 

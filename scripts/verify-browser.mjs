@@ -17,9 +17,10 @@ try {
   await expect(page.locator('.cycle-state')).toContainText('Ciclo fechado');
   await expect(team()).toHaveCount(6);
   note('Equipe inicial fecha 6/6 no navegador');
-  await team().first().locator('select').selectOption('fairy');
+  await team().nth(3).locator('select').selectOption('dragon');
   await ready();
   await expect(page.locator('.cycle-state')).toContainText('incompatível');
+  await team().nth(3).locator('select').selectOption('ground');
   await page.getByRole('button', { name: 'Bloquear habilidade 1', exact: true }).click();
   await expect(team().first().locator('select')).toBeDisabled();
   await page.getByRole('button', { name: 'Bloquear Pokémon 1', exact: true }).click();
@@ -31,8 +32,7 @@ try {
   await page.getByRole('button', { name: 'Otimizar equipe', exact: true }).click();
   await expect(page.locator('.plan-route')).toBeVisible();
   const locked = page.locator('.plan-step').filter({ hasText: 'Blastoise' });
-  await expect(locked).toContainText('Fada');
-  await page.getByRole('button', { name: 'Sem Normal', exact: true }).click();
+  await expect(locked).toContainText('Água');
   await expect(page.locator('.plan-route')).toBeVisible();
   await page.getByRole('button', { name: 'Aplicar composição sugerida', exact: true }).click();
   await expect(
@@ -42,8 +42,8 @@ try {
   await expect(page.locator('dialog')).toHaveCount(0);
   await ready();
   await expect(page.locator('.cycle-state')).toContainText('Ciclo fechado');
-  await expect(team().filter({ hasText: 'Blastoise' }).locator('select')).toHaveValue('fairy');
-  note('Otimização sem Normal aplica ciclo e preserva bloqueios');
+  await expect(team().filter({ hasText: 'Blastoise' }).locator('select')).toHaveValue('water');
+  note('Otimização aplica ciclo com tipos naturais e preserva bloqueios');
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).click();
   const url = await page.getByRole('textbox', { name: 'Link da composição' }).inputValue();
   const shared = await context.newPage();
@@ -51,12 +51,12 @@ try {
   await expect(shared.locator('.cycle-state')).toContainText('Ciclo fechado');
   await expect(
     shared.locator('.team-card').filter({ hasText: 'Blastoise' }).locator('select'),
-  ).toHaveValue('fairy');
+  ).toHaveValue('water');
   await shared.close();
   await page.getByRole('button', { name: 'Fechar janela', exact: true }).click();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready();
-  await expect(team().filter({ hasText: 'Blastoise' }).locator('select')).toHaveValue('fairy');
+  await expect(team().filter({ hasText: 'Blastoise' }).locator('select')).toHaveValue('water');
   note('URL compartilhada e persistência preservam a composição');
   await page.getByRole('button', { name: 'Desbloquear Pokémon 1', exact: true }).click();
   await page.getByRole('button', { name: 'Desbloquear habilidade 1', exact: true }).click();

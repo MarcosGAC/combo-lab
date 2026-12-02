@@ -5,7 +5,10 @@ import { emptyTeam, exampleTeam, validTeam } from '../utils/team';
 import type { Element, Team } from './types';
 const make = (types: Element[]): Team =>
   exampleTeam().map((s, i) =>
-    i < types.length ? { ...s, ability: types[i] } : { ...s, pokemon: null, ability: null },
+    // Synthetic unrestricted tokens isolate graph tests from real Pokémon typing.
+    i < types.length
+      ? { ...s, pokemon: { ...s.pokemon!, types: TYPES }, ability: types[i] }
+      : { ...s, pokemon: null, ability: null },
   );
 // Independent specification, deliberately not generated from the production rules.
 const expected: Record<string, string> = {
@@ -216,7 +219,7 @@ describe('otimizador exato', () => {
         expect(p.hasNormal).toBe(mode === 'with');
         const full = p.slots.map((s, i) => ({
           ...s,
-          pokemon: s.pokemon ?? exampleTeam()[i].pokemon,
+          pokemon: s.pokemon ?? { ...exampleTeam()[i].pokemon!, types: [s.ability!] },
         }));
         expect(analyze(full).closed).toBe(true);
       }

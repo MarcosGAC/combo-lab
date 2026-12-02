@@ -76,8 +76,8 @@ export function Guide({ onExample }: { onExample: () => void }) {
           <MousePointer2 size={30} />
           <h2>Monte a equipe</h2>
           <p>
-            Escolha até seis Pokémon por nome, número ou forma. Defina manualmente a habilidade
-            elemental equipada: ela pode ser diferente da tipagem natural.
+            Escolha até seis Pokémon por nome, número ou forma. A TM AOE equipada só pode ser de um
+            dos tipos naturais do Pokémon: Charizard, por exemplo, usa Fogo ou Voador.
           </p>
         </article>
         <article className="panel">
@@ -115,8 +115,8 @@ export function Guide({ onExample }: { onExample: () => void }) {
       </div>
       <p className="info-banner">
         6/6 indica compatibilidade teórica. Duração de marcas, cooldowns e restrições de habilidades
-        não foram fornecidos e não são simulados. A PokéAPI fornece dados naturais e não valida
-        habilidades personalizadas.
+        não foram fornecidos e não são simulados. Os tipos naturais e de cada forma vêm da PokéAPI e
+        limitam a escolha da TM AOE.
       </p>
     </section>
   );

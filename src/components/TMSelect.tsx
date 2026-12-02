@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { ELEMENTS, TYPES } from '../domain/elements';
+import { ELEMENTS } from '../domain/elements';
 import type { Element, Pokemon } from '../domain/types';
 
 export function TMSelect({
@@ -26,7 +26,10 @@ export function TMSelect({
         aria-label={`Tipo da TM AOE de ${pokemon.name}${context ? ` ${context}` : ''}`}
         value={value ?? ''}
         disabled={locked}
-        onChange={(event) => onChange(event.target.value as Element)}
+        onChange={(event) => {
+          const type = event.target.value as Element;
+          if (pokemon.types.includes(type)) onChange(type);
+        }}
         style={{ color: value ? ELEMENTS[value].color : undefined }}
       >
         <option value="" disabled>
@@ -34,13 +37,6 @@ export function TMSelect({
         </option>
         <optgroup label="Tipos naturais do Pokémon">
           {pokemon.types.map((type) => (
-            <option key={type} value={type}>
-              {ELEMENTS[type].icon} {ELEMENTS[type].label}
-            </option>
-          ))}
-        </optgroup>
-        <optgroup label="Outros tipos de TM AOE">
-          {TYPES.filter((type) => !pokemon.types.includes(type)).map((type) => (
             <option key={type} value={type}>
               {ELEMENTS[type].icon} {ELEMENTS[type].label}
             </option>

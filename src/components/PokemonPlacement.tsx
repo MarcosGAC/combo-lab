@@ -6,6 +6,7 @@ import { Modal } from './Modal';
 import { PokemonImage } from './PokemonImage';
 import { ElementBadge } from './ElementBadge';
 import { TMSelect } from './TMSelect';
+import { canReplace } from '../domain/tm';
 
 export function PokemonPlacement({
   pokemon,
@@ -20,13 +21,13 @@ export function PokemonPlacement({
   onClose: () => void;
   onConfirm: (target: number, type: Element) => void;
 }) {
-  const firstAvailable = team.findIndex((slot) => !slot.pokemonLocked && !slot.pokemon);
+  const firstAvailable = team.findIndex((slot) => canReplace(slot, pokemon) && !slot.pokemon);
   const [target, setTarget] = useState(
     firstAvailable >= 0
       ? firstAvailable
-      : !team[preferred].pokemonLocked
+      : canReplace(team[preferred], pokemon)
         ? preferred
-        : team.findIndex((slot) => !slot.pokemonLocked),
+        : team.findIndex((slot) => canReplace(slot, pokemon)),
   );
   const [type, setType] = useState<Element>(pokemon.types[0] ?? 'normal');
   const slot = target >= 0 ? team[target] : null;
@@ -55,7 +56,7 @@ export function PokemonPlacement({
             <button
               key={current.key}
               className={`placement-target ${target === i ? 'active' : ''}`}
-              disabled={current.pokemonLocked}
+              disabled={!canReplace(current, pokemon)}
               aria-label={`Escolher posição ${i + 1}${current.pokemon ? `: substituir ${pokemonName(current.pokemon.name)}` : ': espaço vazio'}`}
               aria-pressed={target === i}
               onClick={() => setTarget(i)}
@@ -81,9 +82,11 @@ export function PokemonPlacement({
               <small>
                 {current.pokemonLocked
                   ? 'Pokémon bloqueado'
-                  : current.pokemon
-                    ? 'Substituir este Pokémon'
-                    : 'Adicionar neste espaço'}
+                  : !canReplace(current, pokemon)
+                    ? 'TM AOE bloqueada incompatível'
+                    : current.pokemon
+                      ? 'Substituir este Pokémon'
+                      : 'Adicionar neste espaço'}
               </small>
             </button>
           ))}
@@ -99,12 +102,13 @@ export function PokemonPlacement({
           <p>
             {slot?.abilityLocked
               ? 'A TM AOE deste espaço está bloqueada e será preservada.'
-              : 'O primeiro tipo natural vem selecionado. Você pode equipar uma TM AOE de qualquer tipo.'}
+              : 'A TM AOE só pode ter um dos tipos naturais deste Pokémon.'}
           </p>
         </div>
         {target < 0 && (
           <p className="amber-note">
-            Todos os Pokémon estão bloqueados. Desbloqueie um espaço para fazer a troca.
+            Nenhum espaço disponível. Desbloqueie um Pokémon ou uma TM AOE incompatível para fazer a
+            troca.
           </p>
         )}
         <div className="modal-actions">
@@ -113,7 +117,7 @@ export function PokemonPlacement({
           </button>
           <button
             className="button primary"
-            disabled={!slot || slot.pokemonLocked}
+            disabled={!slot || !canReplace(slot, pokemon)}
             onClick={() => {
               if (slot) onConfirm(target, effectiveType);
             }}

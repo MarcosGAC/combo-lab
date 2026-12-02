@@ -1,5 +1,6 @@
 import { reaction, TYPES } from './elements';
 import type { Element, Plan, SolveResult, Team } from './types';
+import { canEquip } from './tm';
 export interface SolveOptions {
   normal?: 'any' | 'with' | 'without';
   limit?: number;
@@ -9,11 +10,16 @@ export const analyze = (team: Team) => {
   const edges = team.map((slot, i) => {
     const next = team[(i + 1) % team.length];
     const ready = !!slot.pokemon && !!next.pokemon && !!slot.ability && !!next.ability;
+    const valid =
+      ready &&
+      canEquip(slot.pokemon, slot.ability) &&
+      canEquip(next.pokemon, next.ability) &&
+      reaction(slot.ability, next.ability);
     return {
       from: i,
       to: (i + 1) % team.length,
-      reaction: ready ? reaction(slot.ability, next.ability) : null,
-      status: !ready ? 'empty' : reaction(slot.ability, next.ability) ? 'valid' : 'invalid',
+      reaction: valid ? reaction(slot.ability, next.ability) : null,
+      status: !ready ? 'empty' : valid ? 'valid' : 'invalid',
     };
   });
   const active = edges.filter((e) => e.status === 'valid').length;
@@ -31,20 +37,20 @@ export function canonicalCycle(slots: Team): string {
 }
 /** Exact iterative-deepening search. Every lower edit cost is exhausted before
  * returning any plan. Fixing token 0 removes rotations, not directed reversals.
- * Pokémon identity is always retained: changing it cannot improve this graph,
- * because equipped elements are independent of a Pokémon's natural types. */
+ * Existing Pokémon are retained; their natural types constrain equipped TMs. */
 export function solve(team: Team, options: SolveOptions = {}): SolveResult {
   if (team.length !== 6) throw new Error('A equipe precisa ter seis espaços.');
   const mode = options.normal ?? 'any';
   const limit = options.limit ?? 6;
   const universe = TYPES.filter((t) => mode !== 'without' || t !== 'normal');
-  const domains = team.map((slot) =>
-    slot.abilityLocked && slot.ability
-      ? universe.filter((t) => t === slot.ability)
-      : slot.ability && universe.includes(slot.ability)
-        ? [slot.ability, ...universe.filter((t) => t !== slot.ability)]
-        : universe,
-  );
+  const domains = team.map((slot) => {
+    const allowed = universe.filter((type) => canEquip(slot.pokemon, type));
+    return slot.abilityLocked && slot.ability
+      ? allowed.filter((type) => type === slot.ability)
+      : slot.ability && allowed.includes(slot.ability)
+        ? [slot.ability, ...allowed.filter((type) => type !== slot.ability)]
+        : allowed;
+  });
   if (domains.some((d) => !d.length)) return { plans: [], minimumChanges: null };
   const cost = (index: number, type: Element) =>
     team[index].ability && team[index].ability !== type ? 1 : 0;
@@ -118,9 +124,18 @@ export function suggestTypes(team: Team, target: number) {
     }
   return TYPES.filter((t) => !previous || reaction(previous, t)).map((type) => {
     const slot = team[target];
-    const locked = slot.abilityLocked && slot.ability !== type;
+    const replacement = !!slot.pokemon && !canEquip(slot.pokemon, type);
+    const locked =
+      (slot.abilityLocked && slot.ability !== type) || (slot.pokemonLocked && replacement);
     const trial = team.map((s, i) =>
-      i === target ? { ...s, ability: type, abilityLocked: true } : s,
+      i === target
+        ? {
+            ...s,
+            ability: type,
+            abilityLocked: true,
+            pokemon: replacement && s.pokemon ? { ...s.pokemon, types: [type] } : s.pokemon,
+          }
+        : s,
     );
     const closes = !locked && solve(trial, { maxChanges: 0, limit: 1 }).minimumChanges === 0;
     return { type, closes, locked };

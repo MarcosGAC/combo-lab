@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { Element, Plan, Pokemon, Team, TeamSlot } from './domain/types';
 import { analyze } from './domain/solver';
+import { canEquip, canReplace } from './domain/tm';
 import { ELEMENTS } from './domain/elements';
 import { getByType, getPokemon } from './services/pokeapi';
 import { emptyTeam, exampleTeam, readTeam, saveTeam, shareURL } from './utils/team';
@@ -60,6 +61,11 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [notice]);
   function update(index: number, patch: Partial<TeamSlot>) {
+    const next = { ...team[index], ...patch };
+    if (next.pokemon && next.ability && !canEquip(next.pokemon, next.ability)) {
+      setNotice('A TM AOE precisa ser de um dos tipos naturais do Pokémon.');
+      return;
+    }
     setTeam((current) => current.map((s, i) => (i === index ? { ...s, ...patch } : s)));
   }
   function move(from: number, to: number) {
@@ -73,8 +79,12 @@ export default function App() {
   }
   function pick(pokemon: Pokemon, type?: Element, target = selected) {
     const slot = team[target];
-    if (slot.pokemonLocked) {
-      setNotice('Desbloqueie o Pokémon para substituí-lo.');
+    if (!canReplace(slot, pokemon)) {
+      setNotice('Desbloqueie o Pokémon ou a TM AOE incompatível antes de substituir.');
+      return;
+    }
+    if (type && !canEquip(pokemon, type)) {
+      setNotice('A TM AOE precisa ser de um dos tipos naturais do Pokémon.');
       return;
     }
     update(target, {
@@ -359,7 +369,8 @@ export default function App() {
                 onSearch={() => setSearch(selected)}
                 onPick={(p, t) => pick(p, t)}
                 onAbility={(type) => {
-                  if (!team[selected].abilityLocked) update(selected, { ability: type });
+                  if (!team[selected].abilityLocked && canEquip(team[selected].pokemon, type))
+                    update(selected, { ability: type });
                 }}
                 onOptimize={() => setPlansOpen(true)}
               />
@@ -419,7 +430,11 @@ export default function App() {
           onApply={applyPlan}
           onIndividual={(key, type) => {
             setTeam((current) =>
-              current.map((s) => (s.key === key && !s.abilityLocked ? { ...s, ability: type } : s)),
+              current.map((s) =>
+                s.key === key && !s.abilityLocked && canEquip(s.pokemon, type)
+                  ? { ...s, ability: type }
+                  : s,
+              ),
             );
             setNotice('Habilidade aplicada. Recalculando as composições.');
           }}

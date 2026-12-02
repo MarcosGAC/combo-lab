@@ -71,8 +71,11 @@ export function PlanModal({
         ) : !result?.plans.length ? (
           <div className="no-plan">
             <LockKeyhole size={30} />
-            <h3>Nenhum ciclo com os bloqueios atuais</h3>
-            <p>Desbloqueie uma habilidade ou experimente a outra opção de Normal.</p>
+            <h3>Nenhum ciclo com estes Pokémon e tipos</h3>
+            <p>
+              Troque um Pokémon, revise os bloqueios ou experimente a outra opção de Normal. As TMs
+              AOE respeitam os tipos naturais.
+            </p>
           </div>
         ) : (
           <>
