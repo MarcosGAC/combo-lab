@@ -36,6 +36,20 @@ interface Resource {
   name: string;
   url: string;
 }
+interface SpeciesData {
+  evolution_chain: Resource | null;
+  varieties: { is_default: boolean; pokemon: Resource }[];
+}
+interface EvolutionNode {
+  species: Resource;
+  evolves_to: EvolutionNode[];
+}
+export interface EvolutionMember {
+  pokemon: Pokemon;
+  depth: number;
+  parent: string | null;
+}
+const getSpecies = (species: string) => api<SpeciesData>(`pokemon-species/${species}`);
 interface RawPokemon {
   id: number;
   name: string;
@@ -74,8 +88,36 @@ export const getByType = (type: Element) =>
     d.pokemon.map((p) => p.pokemon.name),
   );
 export async function getVarieties(species: string) {
-  const data = await api<{ varieties: { pokemon: Resource }[] }>(`pokemon-species/${species}`);
+  const data = await getSpecies(species);
   return data.varieties.map((v) => v.pokemon.name);
+}
+export async function getDefaultPokemon(species: string): Promise<Pokemon> {
+  const data = await getSpecies(species);
+  const resource = data.varieties.find((v) => v.is_default)?.pokemon ?? data.varieties[0]?.pokemon;
+  if (!resource) throw new Error('Forma normal não encontrada na PokéAPI.');
+  return getPokemon(resource.name);
+}
+export async function getEvolutionFamily(species: string): Promise<EvolutionMember[]> {
+  const data = await getSpecies(species);
+  if (!data.evolution_chain)
+    return [{ pokemon: await getDefaultPokemon(species), depth: 0, parent: null }];
+  const chainId = data.evolution_chain.url.split('/').filter(Boolean).pop();
+  const chain = await api<{ chain: EvolutionNode }>(`evolution-chain/${chainId}`);
+  const members: { species: string; depth: number; parent: string | null }[] = [];
+  const walk = (node: EvolutionNode, depth: number, parent: string | null) => {
+    members.push({ species: node.species.name, depth, parent });
+    node.evolves_to.forEach((child) => walk(child, depth + 1, node.species.name));
+  };
+  walk(chain.chain, 0, null);
+  return Promise.all(
+    members
+      .sort((a, b) => a.depth - b.depth)
+      .map(async (member) => ({
+        pokemon: await getDefaultPokemon(member.species),
+        depth: member.depth,
+        parent: member.parent,
+      })),
+  );
 }
 export async function getAvailableForms(pokemon: Pokemon): Promise<FormChoice[]> {
   const resource = pokemon.form

@@ -28,6 +28,7 @@ import { CycleView } from './components/CycleView';
 import { Recommendations } from './components/Recommendations';
 import { PokemonSearch } from './components/PokemonSearch';
 import { PokemonPlacement } from './components/PokemonPlacement';
+import { PokemonVariants } from './components/PokemonVariants';
 import { PlanModal } from './components/PlanModal';
 import { Modal } from './components/Modal';
 import { Guide, ReactionsReference } from './components/Reference';
@@ -38,6 +39,7 @@ export default function App() {
   const [tab, setTab] = useState<'builder' | 'reactions' | 'guide'>('builder');
   const [search, setSearch] = useState<number | null>(null);
   const [foundPokemon, setFoundPokemon] = useState<Pokemon | null>(null);
+  const [variantIndex, setVariantIndex] = useState<number | null>(null);
   const [plansOpen, setPlansOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -106,6 +108,17 @@ export default function App() {
     }
     update(index, { pokemon: null, ability: null, pokemonLocked: false, abilityLocked: false });
     setSelected(index);
+  }
+  function chooseVariant(pokemon: Pokemon) {
+    if (variantIndex === null) return;
+    const slot = team[variantIndex];
+    if (!canReplace(slot, pokemon)) {
+      setNotice('Desbloqueie o Pokémon ou a TM AOE incompatível antes de alterar a forma.');
+      return;
+    }
+    const ability = canEquip(pokemon, slot.ability) ? slot.ability : pokemon.types[0];
+    update(variantIndex, { pokemon, ability });
+    setSelected(variantIndex);
   }
   function loadExample() {
     if (team.some((s) => s.pokemonLocked || s.abilityLocked)) {
@@ -262,6 +275,7 @@ export default function App() {
                   setSearch(i);
                 }}
                 onMove={move}
+                onVariants={setVariantIndex}
               />
               <div className="center-column">
                 <CycleView
@@ -271,6 +285,7 @@ export default function App() {
                   onSearch={setSearch}
                   onChange={update}
                   onRemove={remove}
+                  onVariants={setVariantIndex}
                 />
                 <div className="analysis-strip">
                   <div>
@@ -438,6 +453,13 @@ export default function App() {
             );
             setNotice('Habilidade aplicada. Recalculando as composições.');
           }}
+        />
+      )}
+      {variantIndex !== null && team[variantIndex].pokemon && (
+        <PokemonVariants
+          slot={team[variantIndex]}
+          onClose={() => setVariantIndex(null)}
+          onChoose={chooseVariant}
         />
       )}
       {clearOpen && (

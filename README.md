@@ -25,6 +25,7 @@ Os arquivos ficam em `dist/` e podem ser servidos em qualquer hospedagem estáti
 - Seis espaços, pesquisa por nome ou número com debounce, imagens oficiais, sprites e seleção de variedades e formas cosméticas.
 - TM AOE com tipo selecionável no próprio Pokémon do ciclo e na lateral, limitada aos tipos naturais do Pokémon ou forma. Charizard só pode usar Fogo ou Voador. Bloqueios separados de Pokémon e habilidade.
 - Botões de trocar e remover em cada Pokémon das visualizações circular e linear.
+- Atalho “Formas / Evoluir” no ciclo e na lateral: alterne entre normal, Mega e outras formas, ou selecione uma fase da família evolutiva com suas ramificações. O painel permanece aberto para trocas rápidas. A TM AOE compatível é preservada; mudanças incompatíveis com uma TM bloqueada são impedidas.
 - Busca fixa durante a rolagem: encontre um Pokémon e escolha qual das seis posições substituir, configure a TM AOE e confirme. Espaços vazios são priorizados, e bloqueios são preservados.
 - Reordenação por drag and drop ou pelos botões de subir/descer de cada card.
 - Visualizações circular e linear, com as seis conexões, reações direcionais e indicadores em tempo real.

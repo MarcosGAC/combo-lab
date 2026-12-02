@@ -15,9 +15,10 @@ import { ELEMENTS } from '../domain/elements';
 import { pokemonName } from '../utils/team';
 import { PokemonImage } from './PokemonImage';
 import { TMSelect } from './TMSelect';
+import { VariantButton } from './VariantButton';
 const points = Array.from({ length: 6 }, (_, i) => {
   const angle = ((-90 + i * 60) * Math.PI) / 180;
-  return { x: 300 + 216 * Math.cos(angle), y: 300 + 200 * Math.sin(angle) };
+  return { x: 300 + 216 * Math.cos(angle), y: 300 + 190 * Math.sin(angle) };
 });
 export function CycleView({
   team,
@@ -26,6 +27,7 @@ export function CycleView({
   onSearch,
   onChange,
   onRemove,
+  onVariants,
 }: {
   team: Team;
   selected: number;
@@ -33,6 +35,7 @@ export function CycleView({
   onSearch: (i: number) => void;
   onChange: (i: number, patch: Partial<TeamSlot>) => void;
   onRemove: (i: number) => void;
+  onVariants: (i: number) => void;
 }) {
   const [view, setView] = useState<'circle' | 'linear'>('circle');
   const info = analyze(team);
@@ -197,6 +200,10 @@ export function CycleView({
                       Remover
                     </button>
                   </div>
+                  <VariantButton
+                    onClick={() => onVariants(i)}
+                    label={`Formas e evoluções da posição ${i + 1} no ciclo`}
+                  />
                 </>
               ) : (
                 <span className="node-pending">Adicionar ao ciclo</span>
@@ -277,6 +284,10 @@ export function CycleView({
                         Remover
                       </button>
                     </div>
+                    <VariantButton
+                      onClick={() => onVariants(i)}
+                      label={`Formas e evoluções da posição ${i + 1} no ciclo linear`}
+                    />
                   </div>
                 )}
               </div>

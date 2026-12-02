@@ -1240,6 +1240,7 @@ footer a:hover {
   color: var(--amber);
 }
 .modal {
+  margin: auto;
   background: #191f25;
   color: #e8edf1;
   border: 1px solid #414b56;
@@ -3621,6 +3622,283 @@ footer a:hover {
   .cycle-legend {
     font-size: 9px;
     gap: 12px;
+  }
+}
+.variant-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #29291f;
+  border: 1px solid #5b5137;
+  border-radius: 4px;
+  color: #d8bc7d;
+  font-size: 11px;
+  font-weight: 500;
+  min-height: 27px;
+  padding: 5px 7px;
+  white-space: nowrap;
+}
+.variant-trigger:hover {
+  background: #3a3525;
+  border-color: #b89a59;
+  color: #f0d49c;
+}
+.cycle-node > .variant-trigger {
+  width: 134px;
+}
+.variant-trigger.compact {
+  margin-top: 7px;
+  min-height: 24px;
+  padding: 3px 6px;
+  font-size: 10px;
+}
+.cycle-canvas {
+  min-height: 600px;
+}
+.cycle-node-main > img {
+  width: 70px;
+  height: 70px;
+}
+.team-card {
+  min-height: 145px;
+}
+.variants-content {
+  padding: 23px;
+}
+.variant-current {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 2px 20px;
+  border-bottom: 1px solid #36434f;
+}
+.variant-current > img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+.variant-current h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 29px;
+  line-height: 1.1;
+}
+.variant-current .natural-types {
+  margin: 9px 0;
+}
+.variant-current p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #8fa4b5;
+}
+.variant-current p strong {
+  font-weight: 500;
+}
+.variants-tabs {
+  margin-top: 20px;
+  gap: 5px;
+}
+.variants-tabs button {
+  flex: 1;
+  gap: 7px;
+  padding: 10px;
+  font-size: 13px;
+}
+.variants-tabs button.active {
+  background: #3b3424;
+  color: #e7c583;
+}
+.variants-intro {
+  font-size: 13px;
+  color: #8fa2b2;
+  line-height: 1.7;
+  margin: 15px 0;
+}
+.variant-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.variant-choice {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 13px 10px;
+  border: 1px solid #384954;
+  border-radius: 6px;
+  background: #202b34;
+  text-align: center;
+}
+.variant-choice:hover:not(:disabled) {
+  border-color: #b59b5e;
+  background: #2b302d;
+}
+.variant-choice.active {
+  border-color: #9b8653;
+  background: #332f23;
+  opacity: 1;
+  cursor: default;
+}
+.variant-choice:disabled:not(.active) {
+  opacity: 0.5;
+}
+.variant-kind {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  font-size: 12px;
+  color: #a1afba;
+  min-height: 17px;
+}
+.variant-choice.active .variant-kind {
+  color: #e6c681;
+}
+.variant-choice > img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+.variant-choice > strong {
+  font-size: 14px;
+  font-weight: 550;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.variant-choice .natural-types {
+  justify-content: center;
+  min-height: 21px;
+  margin: 0;
+}
+.variant-choice small {
+  font-size: 11px;
+  color: #829aaa;
+  min-height: 16px;
+  line-height: 1.5;
+}
+.variant-choice.active small {
+  color: #c4ad75;
+}
+.variants-note {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #7e95a6;
+  margin: 19px 0 16px;
+}
+.variants-more {
+  margin-top: 13px;
+}
+.variants-content > .amber-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.variants-content > .amber-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+@media (max-width: 1190px) {
+  .cycle-node > .variant-trigger {
+    width: 116px;
+    font-size: 10px;
+  }
+  .team-card {
+    min-height: 153px;
+  }
+}
+@media (max-width: 800px) {
+  .cycle-node > .variant-trigger {
+    width: 104px;
+    font-size: 10px;
+    padding: 5px 3px;
+  }
+  .cycle-node-main > img {
+    width: 60px;
+    height: 60px;
+  }
+  .variant-trigger.compact {
+    font-size: 9px;
+    padding: 3px 4px;
+  }
+}
+@media (max-width: 600px) {
+  .team-card {
+    min-height: 216px;
+  }
+  .cycle-canvas {
+    min-height: 600px;
+  }
+  .cycle-node-main > img {
+    width: 60px;
+    height: 60px;
+  }
+  .cycle-node > .variant-trigger {
+    width: 101px;
+  }
+  .variant-trigger.compact {
+    font-size: 10px;
+    margin-top: 6px;
+  }
+  .team-details > .variant-trigger {
+    margin-left: 4px;
+  }
+  .variants-content {
+    padding: 17px;
+  }
+  .variant-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .variant-current {
+    gap: 13px;
+    padding-bottom: 17px;
+  }
+  .variant-current > img {
+    width: 77px;
+    height: 77px;
+  }
+  .variant-current h3 {
+    font-size: 24px;
+  }
+  .variant-current p {
+    font-size: 12px;
+  }
+  .variants-tabs button {
+    font-size: 11px;
+    gap: 5px;
+    padding: 9px 5px;
+  }
+  .variants-tabs button > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .variant-choice {
+    padding: 11px 8px;
+  }
+  .variant-choice > img {
+    width: 86px;
+    height: 86px;
+  }
+  .variant-choice > strong {
+    font-size: 13px;
+  }
+  .variant-kind {
+    font-size: 12px;
+  }
+  .variants-note {
+    font-size: 12px;
+  }
+  .variant-choice small {
+    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

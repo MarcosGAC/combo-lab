@@ -16,6 +16,7 @@ import { pokemonName } from '../utils/team';
 import { ElementBadge } from './ElementBadge';
 import { PokemonImage } from './PokemonImage';
 import { TMSelect } from './TMSelect';
+import { VariantButton } from './VariantButton';
 export function TeamEditor({
   team,
   selected,
@@ -23,6 +24,7 @@ export function TeamEditor({
   onChange,
   onSearch,
   onMove,
+  onVariants,
 }: {
   team: Team;
   selected: number;
@@ -30,6 +32,7 @@ export function TeamEditor({
   onChange: (i: number, patch: Partial<TeamSlot>) => void;
   onSearch: (i: number) => void;
   onMove: (from: number, to: number) => void;
+  onVariants: (i: number) => void;
 }) {
   const [dragging, setDragging] = useState<number | null>(null);
   const analysis = analyze(team);
@@ -115,6 +118,11 @@ export function TeamEditor({
                       )}
                     </button>
                   </div>
+                  <VariantButton
+                    compact
+                    onClick={() => onVariants(i)}
+                    label={`Formas e evoluções da posição ${i + 1} na equipe`}
+                  />
                 </div>
                 <div className="card-tools">
                   <button
