@@ -146,9 +146,19 @@ export function CycleView({
                 className="cycle-node-main"
                 onClick={() => {
                   onSelect(i);
-                  if (!slot.pokemon) onSearch(i);
+                  if (slot.pokemon) onVariants(i);
+                  else onSearch(i);
                 }}
-                aria-label={`Selecionar posição ${i + 1}${slot.pokemon ? `: ${slot.pokemon.name}` : ''}`}
+                aria-label={
+                  slot.pokemon
+                    ? `Abrir formas e evoluções de ${pokemonName(slot.pokemon.name)} na posição ${i + 1}`
+                    : `Adicionar Pokémon à posição ${i + 1}`
+                }
+                title={
+                  slot.pokemon
+                    ? 'Clique para escolher forma normal, Mega ou evolução'
+                    : 'Adicionar Pokémon'
+                }
               >
                 <span className="node-number">{String(i + 1).padStart(2, '0')}</span>
                 {slot.pokemon ? (
@@ -241,8 +251,14 @@ export function CycleView({
                   className="linear-node-main"
                   onClick={() => {
                     onSelect(i);
-                    if (!slot.pokemon) onSearch(i);
+                    if (slot.pokemon) onVariants(i);
+                    else onSearch(i);
                   }}
+                  aria-label={
+                    slot.pokemon
+                      ? `Abrir formas e evoluções de ${pokemonName(slot.pokemon.name)} na posição ${i + 1} no modo linear`
+                      : `Adicionar Pokémon à posição ${i + 1} no modo linear`
+                  }
                 >
                   <span className="slot-number">{i + 1}</span>
                   {slot.pokemon ? <PokemonImage pokemon={slot.pokemon} /> : <Plus size={25} />}

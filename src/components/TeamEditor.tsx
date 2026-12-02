@@ -99,7 +99,10 @@ export function TeamEditor({
                       value={slot.ability}
                       locked={slot.abilityLocked}
                       context="na equipe"
-                      onChange={(ability) => onChange(i, { ability })}
+                      onChange={(ability) => {
+                        onSelect(i);
+                        onChange(i, { ability });
+                      }}
                     />
                     <button
                       className={`tiny-button ${slot.abilityLocked ? 'is-locked' : ''}`}

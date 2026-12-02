@@ -12,7 +12,7 @@ import {
 import type { Element, Pokemon, Team } from '../domain/types';
 import type { AnalysisData } from '../hooks/useAnalysis';
 import { ELEMENTS } from '../domain/elements';
-import { recommend } from '../services/pokeapi';
+import { getCachedRecommendations, recommend } from '../services/pokeapi';
 import { pokemonName } from '../utils/team';
 import { PokemonImage } from './PokemonImage';
 import { canEquip } from '../domain/tm';
@@ -56,6 +56,14 @@ export function Recommendations({
     }
   }, [data, team, target]);
   useEffect(() => {
+    const cached = getCachedRecommendations(type, offset);
+    if (cached) {
+      setPokemon(cached.pokemon);
+      setMore(cached.hasMore);
+      setError('');
+      setLoading(false);
+      return;
+    }
     let canceled = false;
     setLoading(true);
     setError('');

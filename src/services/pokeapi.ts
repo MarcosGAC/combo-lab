@@ -3,32 +3,41 @@ import type { Element, Pokemon } from '../domain/types';
 const BASE = 'https://pokeapi.co/api/v2/';
 const pending = new Map<string, Promise<unknown>>();
 const memory = new Map<string, unknown>();
+class HttpError extends Error {
+  constructor(public status: number) {
+    super(
+      status === 404 ? 'Pokémon não encontrado.' : 'A PokéAPI está indisponível. Tente novamente.',
+    );
+  }
+}
 export async function api<T>(path: string): Promise<T> {
   if (memory.has(path)) return memory.get(path) as T;
   if (pending.has(path)) return pending.get(path) as Promise<T>;
   const request = (async () => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(BASE + path, { signal: controller.signal });
-      if (!response.ok)
-        throw new Error(
-          response.status === 404
-            ? 'Pokémon não encontrado.'
-            : 'A PokéAPI está indisponível. Tente novamente.',
-        );
-      const data = (await response.json()) as T;
-      memory.set(path, data);
-      return data;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError')
-        throw new Error('A PokéAPI demorou para responder. Tente novamente.');
-      throw error;
-    } finally {
-      clearTimeout(timeout);
-      pending.delete(path);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(BASE + path, { signal: controller.signal });
+        if (!response.ok) throw new HttpError(response.status);
+        const data = (await response.json()) as T;
+        memory.set(path, data);
+        return data;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError')
+          throw new Error('A PokéAPI demorou para responder. Tente novamente.');
+        if (
+          attempt === 1 ||
+          (error instanceof HttpError && error.status < 500 && error.status !== 429)
+        )
+          throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
-  })();
+    throw new Error('Não foi possível consultar a PokéAPI.');
+  })().finally(() => pending.delete(path));
   pending.set(path, request);
   return request;
 }
@@ -148,13 +157,42 @@ export async function getPokemonForm(name: string): Promise<Pokemon> {
       : pokemon.types,
   };
 }
-export async function recommend(type: Element, offset = 0, excluded: number[] = []) {
+interface RecommendationPage {
+  pokemon: Pokemon[];
+  hasMore: boolean;
+}
+const recommendationPages = new Map<string, RecommendationPage>();
+const recommendationKey = (type: Element, offset: number, excluded: number[]) =>
+  `${type}:${offset}:${[...excluded].sort((a, b) => a - b).join(',')}`;
+export const getCachedRecommendations = (type: Element, offset = 0, excluded: number[] = []) =>
+  recommendationPages.get(recommendationKey(type, offset, excluded));
+export async function recommend(
+  type: Element,
+  offset = 0,
+  excluded: number[] = [],
+): Promise<RecommendationPage> {
+  const cached = getCachedRecommendations(type, offset, excluded);
+  if (cached) return cached;
   const names = await getByType(type);
-  const hydrated = await Promise.all(names.slice(offset, offset + 12).map(getPokemon));
-  return {
-    pokemon: hydrated.filter((p) => !excluded.includes(p.id)).slice(0, 6),
+  const candidates = names.slice(offset, offset + 12);
+  const hydrated: Pokemon[] = [];
+  let failure: unknown;
+  for (let start = 0; start < candidates.length && hydrated.length < 6; start += 6) {
+    const results = await Promise.allSettled(candidates.slice(start, start + 6).map(getPokemon));
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        if (!excluded.includes(result.value.id)) hydrated.push(result.value);
+      } else failure = result.reason;
+    }
+  }
+  if (!hydrated.length && failure) throw failure;
+  const page = {
+    pokemon: hydrated.slice(0, 6),
     hasMore: offset + 12 < names.length,
   };
+  if (page.pokemon.length >= 6 || (!failure && candidates.length > 0))
+    recommendationPages.set(recommendationKey(type, offset, excluded), page);
+  return page;
 }
 export const artwork = (id: number) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
