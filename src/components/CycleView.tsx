@@ -8,6 +8,7 @@ import {
   Repeat2,
   RefreshCw,
   Trash2,
+  Shuffle,
 } from 'lucide-react';
 import type { Team, TeamSlot } from '../domain/types';
 import { analyze } from '../domain/solver';
@@ -28,6 +29,7 @@ export function CycleView({
   onChange,
   onRemove,
   onVariants,
+  onOrganize,
 }: {
   team: Team;
   selected: number;
@@ -36,6 +38,7 @@ export function CycleView({
   onChange: (i: number, patch: Partial<TeamSlot>) => void;
   onRemove: (i: number) => void;
   onVariants: (i: number) => void;
+  onOrganize: () => void;
 }) {
   const [view, setView] = useState<'circle' | 'linear'>('circle');
   const info = analyze(team);
@@ -62,6 +65,17 @@ export function CycleView({
             <ListOrdered size={17} />
           </button>
         </div>
+      </div>
+      <div className="cycle-organize-bar">
+        <button
+          className="button organize-button"
+          onClick={onOrganize}
+          disabled={team.filter((slot) => slot.pokemon).length < 2}
+        >
+          <Shuffle size={16} />
+          Organizar por sinergia
+        </button>
+        <span>Melhor ordem com seus Pokémon e TMs AOE atuais.</span>
       </div>
       {view === 'circle' ? (
         <div className="cycle-canvas">

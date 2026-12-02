@@ -28,6 +28,7 @@ Os arquivos ficam em `dist/` e podem ser servidos em qualquer hospedagem estáti
 - Clique na imagem ou no nome do Pokémon do ciclo para abrir formas normais, Mega e sua família evolutiva. O atalho “Formas / Evoluir” continua disponível no ciclo e na lateral. O painel permanece aberto para trocas rápidas. A TM AOE compatível é preservada; mudanças incompatíveis com uma TM bloqueada são impedidas.
 - Busca fixa durante a rolagem: encontre um Pokémon e escolha qual das seis posições substituir, configure a TM AOE e confirme. Espaços vazios são priorizados, e bloqueios são preservados.
 - Reordenação por drag and drop ou pelos botões de subir/descer de cada card.
+- Botão “Organizar por sinergia” no painel do ciclo: testa todas as ordens e maximiza os combos ativos, mantendo os mesmos Pokémon, formas, TMs AOE e bloqueios. Em empate, prefere a maior sequência contínua e a ordem mais próxima da atual. Se não houver ciclo perfeito, aplica a melhor ordem possível e informa o limite alcançado. Também funciona com espaços vazios.
 - Visualizações circular e linear, com as seis conexões, reações direcionais e indicadores em tempo real.
 - Sugestões de tipos que continuam a sequência, com indicação dos que permitem um ciclo completo mantendo as demais habilidades, inclusive com reordenação.
 - Pokémon sugeridos consultados por tipo natural na PokéAPI, com paginação e escolha manual livre.

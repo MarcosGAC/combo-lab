@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { Element, Plan, Pokemon, Team, TeamSlot } from './domain/types';
 import { analyze } from './domain/solver';
+import { organizeForSynergy } from './domain/order';
 import { canEquip, canReplace } from './domain/tm';
 import { ELEMENTS } from './domain/elements';
 import { getByType, getPokemon } from './services/pokeapi';
@@ -78,6 +79,22 @@ export default function App() {
       return next;
     });
     setSelected(to);
+  }
+  function organize() {
+    const selectedKey = team[selected].key;
+    const result = organizeForSynergy(team);
+    if (result.changed) {
+      setTeam(result.team);
+      setSelected(result.team.findIndex((slot) => slot.key === selectedKey));
+    }
+    const filled = team.filter((slot) => slot.pokemon).length;
+    setNotice(
+      result.closed
+        ? result.changed
+          ? `Equipe organizada: ${result.before}/6 → 6/6. Ciclo perfeito sem alterar Pokémon ou TMs AOE!`
+          : 'A equipe já está em uma ordem com ciclo perfeito: 6/6.'
+        : `${result.changed ? 'Melhor ordem aplicada' : 'Esta já é uma das melhores ordens'}: ${result.active}/6 combos.${filled === 6 ? ' Não existe ciclo fechado apenas reordenando estas TMs AOE.' : ` A equipe ainda tem ${6 - filled} espaço(s) vazio(s).`}`,
+    );
   }
   function pick(pokemon: Pokemon, type?: Element, target = selected) {
     const slot = team[target];
@@ -286,6 +303,7 @@ export default function App() {
                   onChange={update}
                   onRemove={remove}
                   onVariants={setVariantIndex}
+                  onOrganize={organize}
                 />
                 <div className="analysis-strip">
                   <div>

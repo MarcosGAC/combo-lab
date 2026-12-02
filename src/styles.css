@@ -3901,6 +3901,65 @@ footer a:hover {
     font-size: 10px;
   }
 }
+.cycle-organize-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 17px;
+  border-bottom: 1px solid #303b44;
+  background: #18221f;
+}
+.organize-button {
+  background: #253c32;
+  border: 1px solid #456f59;
+  color: #a9dfbd;
+  font-size: 13px;
+  min-height: 37px;
+  padding: 8px 11px;
+  flex-shrink: 0;
+}
+.organize-button:hover {
+  background: #304e3d;
+  border-color: #76a889;
+  color: #c9f3d7;
+}
+.cycle-organize-bar > span {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #819b8d;
+  max-width: 190px;
+}
+@media (max-width: 800px) {
+  .cycle-organize-bar {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px;
+  }
+  .cycle-organize-bar > span {
+    max-width: none;
+    font-size: 11px;
+  }
+  .organize-button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .cycle-organize-bar {
+    padding: 13px 16px;
+    gap: 8px;
+  }
+  .organize-button {
+    width: 100%;
+    font-size: 13px;
+    min-height: 39px;
+  }
+  .cycle-organize-bar > span {
+    font-size: 11px;
+    text-align: center;
+    width: 100%;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,
