@@ -10,11 +10,12 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { Team, TeamSlot } from '../domain/types';
-import { ELEMENTS, TYPES } from '../domain/elements';
+import { ELEMENTS } from '../domain/elements';
 import { analyze } from '../domain/solver';
 import { pokemonName } from '../utils/team';
 import { ElementBadge } from './ElementBadge';
 import { PokemonImage } from './PokemonImage';
+import { TMSelect } from './TMSelect';
 export function TeamEditor({
   team,
   selected,
@@ -90,24 +91,13 @@ export function TeamEditor({
                       className={`compat-dot ${analysis.edges[i].status}`}
                       title={`Próximo combo: ${analysis.edges[i].reaction ?? (analysis.edges[i].status === 'empty' ? 'incompleto' : 'incompatível')}`}
                     />
-                    <select
-                      aria-label={`Habilidade de ${pokemonName(slot.pokemon.name)}`}
-                      value={slot.ability ?? ''}
-                      disabled={slot.abilityLocked}
-                      onChange={(e) =>
-                        onChange(i, { ability: e.target.value as TeamSlot['ability'] })
-                      }
-                      style={{ color: slot.ability ? ELEMENTS[slot.ability].color : undefined }}
-                    >
-                      <option value="" disabled>
-                        Escolher habilidade
-                      </option>
-                      {TYPES.map((t) => (
-                        <option key={t} value={t}>
-                          {ELEMENTS[t].icon} {ELEMENTS[t].label}
-                        </option>
-                      ))}
-                    </select>
+                    <TMSelect
+                      pokemon={slot.pokemon}
+                      value={slot.ability}
+                      locked={slot.abilityLocked}
+                      context="na equipe"
+                      onChange={(ability) => onChange(i, { ability })}
+                    />
                     <button
                       className={`tiny-button ${slot.abilityLocked ? 'is-locked' : ''}`}
                       title={slot.abilityLocked ? 'Desbloquear habilidade' : 'Bloquear habilidade'}
@@ -176,7 +166,7 @@ export function TeamEditor({
                   Adicionar Pokémon
                   <small>
                     {slot.ability
-                      ? `Habilidade: ${ELEMENTS[slot.ability].label}`
+                      ? `TM AOE: ${ELEMENTS[slot.ability].label}`
                       : 'Escolha o próximo da equipe'}
                   </small>
                 </span>

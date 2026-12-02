@@ -23,7 +23,9 @@ Os arquivos ficam em `dist/` e podem ser servidos em qualquer hospedagem estáti
 ## Funcionalidades
 
 - Seis espaços, pesquisa por nome ou número com debounce, imagens oficiais, sprites e seleção de variedades e formas cosméticas.
-- Habilidade equipada independente dos tipos naturais. Bloqueios separados de Pokémon e habilidade.
+- TM AOE com tipo selecionável no próprio Pokémon do ciclo e na lateral. Tipos naturais aparecem primeiro, e qualquer um dos 18 tipos pode ser escolhido. Bloqueios separados de Pokémon e habilidade.
+- Botões de trocar e remover em cada Pokémon das visualizações circular e linear.
+- Busca fixa durante a rolagem: encontre um Pokémon e escolha qual das seis posições substituir, configure a TM AOE e confirme. Espaços vazios são priorizados, e bloqueios são preservados.
 - Reordenação por drag and drop ou pelos botões de subir/descer de cada card.
 - Visualizações circular e linear, com as seis conexões, reações direcionais e indicadores em tempo real.
 - Sugestões de tipos que continuam a sequência, com indicação dos que permitem um ciclo completo mantendo as demais habilidades, inclusive com reordenação.
@@ -77,6 +79,7 @@ Para os fluxos no navegador, deixe `npm run dev` em execução e, em outro termi
 
 ```powershell
 npm run test:e2e
+node scripts/verify-editing.mjs
 ```
 
 Esse script usa o Google Chrome instalado e a PokéAPI real. Para outro servidor, defina `TEST_BASE_URL`. Ele verifica montagem, bloqueios, otimização, confirmação, compartilhamento, persistência, drag and drop, busca, formas, preenchimento automático, catálogo, visualização linear, cinco tamanhos de tela e falha de rede. Não precisa baixar um navegador adicional.

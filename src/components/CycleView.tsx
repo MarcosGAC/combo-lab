@@ -1,25 +1,38 @@
 import { useState } from 'react';
-import { CircleDashed, ListOrdered, Check, Plus, ArrowDown, Repeat2 } from 'lucide-react';
-import type { Team } from '../domain/types';
+import {
+  CircleDashed,
+  ListOrdered,
+  Check,
+  Plus,
+  ArrowDown,
+  Repeat2,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react';
+import type { Team, TeamSlot } from '../domain/types';
 import { analyze } from '../domain/solver';
 import { ELEMENTS } from '../domain/elements';
 import { pokemonName } from '../utils/team';
-import { ElementBadge } from './ElementBadge';
 import { PokemonImage } from './PokemonImage';
+import { TMSelect } from './TMSelect';
 const points = Array.from({ length: 6 }, (_, i) => {
   const angle = ((-90 + i * 60) * Math.PI) / 180;
-  return { x: 300 + 216 * Math.cos(angle), y: 270 + 190 * Math.sin(angle) };
+  return { x: 300 + 216 * Math.cos(angle), y: 300 + 200 * Math.sin(angle) };
 });
 export function CycleView({
   team,
   selected,
   onSelect,
   onSearch,
+  onChange,
+  onRemove,
 }: {
   team: Team;
   selected: number;
   onSelect: (i: number) => void;
   onSearch: (i: number) => void;
+  onChange: (i: number, patch: Partial<TeamSlot>) => void;
+  onRemove: (i: number) => void;
 }) {
   const [view, setView] = useState<'circle' | 'linear'>('circle');
   const info = analyze(team);
@@ -51,7 +64,8 @@ export function CycleView({
         <div className="cycle-canvas">
           <svg
             className="cycle-svg"
-            viewBox="0 0 600 540"
+            viewBox="0 0 600 600"
+            preserveAspectRatio="none"
             aria-label="Conexões direcionais do ciclo"
           >
             <defs>
@@ -74,16 +88,16 @@ export function CycleView({
                 </marker>
               ))}
             </defs>
-            <circle cx="300" cy="270" r="191" fill="none" stroke="#262d34" strokeDasharray="3 9" />
+            <circle cx="300" cy="300" r="200" fill="none" stroke="#262d34" strokeDasharray="3 9" />
             <circle
               cx="300"
-              cy="270"
+              cy="300"
               r="106"
               fill="#141a1d"
               stroke={info.closed ? '#325b4b' : '#31373d'}
               strokeWidth="1"
             />
-            <circle cx="300" cy="270" r="116" fill="none" stroke="#252e31" strokeDasharray="2 8" />
+            <circle cx="300" cy="300" r="116" fill="none" stroke="#252e31" strokeDasharray="2 8" />
             {info.edges.map((edge, i) => {
               const p = points[i],
                 q = points[(i + 1) % 6],
@@ -120,31 +134,74 @@ export function CycleView({
             <span className="center-percent">{info.percent}% de compatibilidade</span>
           </div>
           {team.map((slot, i) => (
-            <button
+            <div
               key={slot.key}
               className={`cycle-node ${selected === i ? 'selected' : ''} ${!slot.pokemon ? 'vacant' : ''}`}
-              style={{ left: `${points[i].x / 6}%`, top: `${points[i].y / 5.4}%` }}
-              onClick={() => {
-                onSelect(i);
-                if (!slot.pokemon) onSearch(i);
-              }}
-              aria-label={`Selecionar posição ${i + 1}${slot.pokemon ? `: ${slot.pokemon.name}` : ''}`}
+              style={{ left: `${points[i].x / 6}%`, top: `${points[i].y / 6}%` }}
             >
-              <span className="node-number">{String(i + 1).padStart(2, '0')}</span>
+              <button
+                className="cycle-node-main"
+                onClick={() => {
+                  onSelect(i);
+                  if (!slot.pokemon) onSearch(i);
+                }}
+                aria-label={`Selecionar posição ${i + 1}${slot.pokemon ? `: ${slot.pokemon.name}` : ''}`}
+              >
+                <span className="node-number">{String(i + 1).padStart(2, '0')}</span>
+                {slot.pokemon ? (
+                  <PokemonImage pokemon={slot.pokemon} />
+                ) : (
+                  <span className="node-empty">
+                    <Plus size={26} />
+                  </span>
+                )}
+                <strong>{slot.pokemon ? pokemonName(slot.pokemon.name) : 'Espaço livre'}</strong>
+              </button>
               {slot.pokemon ? (
-                <PokemonImage pokemon={slot.pokemon} />
+                <>
+                  <TMSelect
+                    pokemon={slot.pokemon}
+                    value={slot.ability}
+                    locked={slot.abilityLocked}
+                    context="no ciclo"
+                    onChange={(ability) => {
+                      onSelect(i);
+                      onChange(i, { ability });
+                    }}
+                  />
+                  <div className="cycle-node-actions">
+                    <button
+                      disabled={slot.pokemonLocked}
+                      onClick={() => {
+                        onSelect(i);
+                        onSearch(i);
+                      }}
+                      aria-label={`Trocar Pokémon da posição ${i + 1} no ciclo`}
+                      title={slot.pokemonLocked ? 'Pokémon bloqueado' : 'Escolher outro Pokémon'}
+                    >
+                      <RefreshCw size={12} />
+                      Trocar
+                    </button>
+                    <button
+                      disabled={slot.pokemonLocked || slot.abilityLocked}
+                      className="danger-hover"
+                      onClick={() => onRemove(i)}
+                      aria-label={`Remover Pokémon da posição ${i + 1} no ciclo`}
+                      title={
+                        slot.pokemonLocked || slot.abilityLocked
+                          ? 'Desbloqueie este espaço para remover'
+                          : 'Remover do ciclo'
+                      }
+                    >
+                      <Trash2 size={12} />
+                      Remover
+                    </button>
+                  </div>
+                </>
               ) : (
-                <span className="node-empty">
-                  <Plus size={26} />
-                </span>
+                <span className="node-pending">Adicionar ao ciclo</span>
               )}
-              <strong>{slot.pokemon ? pokemonName(slot.pokemon.name) : 'Espaço livre'}</strong>
-              {slot.ability ? (
-                <ElementBadge type={slot.ability} small />
-              ) : (
-                <span className="node-pending">Aguardando Pokémon</span>
-              )}
-            </button>
+            </div>
           ))}
           {info.edges.map((edge, i) => {
             const p = points[i],
@@ -152,7 +209,7 @@ export function CycleView({
             let x = (p.x + q.x) / 2,
               y = (p.y + q.y) / 2;
             const dx = x - 300,
-              dy = y - 270,
+              dy = y - 300,
               dist = Math.hypot(dx, dy);
             x += (dx / dist) * 17;
             y += (dy / dist) * 17;
@@ -160,7 +217,7 @@ export function CycleView({
               <span
                 key={i}
                 className={`reaction-label ${edge.status}`}
-                style={{ left: `${x / 6}%`, top: `${y / 5.4}%` }}
+                style={{ left: `${x / 6}%`, top: `${y / 6}%` }}
                 title={`${i + 1} → ${((i + 1) % 6) + 1}: ${edge.reaction ?? edge.status}`}
               >
                 {edge.reaction ?? (edge.status === 'invalid' ? 'Sem reação' : '···')}
@@ -172,20 +229,57 @@ export function CycleView({
         <div className="linear-cycle">
           {team.map((slot, i) => (
             <div key={slot.key}>
-              <button
-                onClick={() => {
-                  onSelect(i);
-                  if (!slot.pokemon) onSearch(i);
-                }}
-                className={`linear-node ${selected === i ? 'selected' : ''}`}
-              >
-                <span className="slot-number">{i + 1}</span>
-                {slot.pokemon ? <PokemonImage pokemon={slot.pokemon} /> : <Plus size={25} />}
-                <strong>
-                  {slot.pokemon ? pokemonName(slot.pokemon.name) : 'Adicionar Pokémon'}
-                </strong>
-                {slot.ability && <ElementBadge type={slot.ability} />}
-              </button>
+              <div className={`linear-node ${selected === i ? 'selected' : ''}`}>
+                <button
+                  className="linear-node-main"
+                  onClick={() => {
+                    onSelect(i);
+                    if (!slot.pokemon) onSearch(i);
+                  }}
+                >
+                  <span className="slot-number">{i + 1}</span>
+                  {slot.pokemon ? <PokemonImage pokemon={slot.pokemon} /> : <Plus size={25} />}
+                  <strong>
+                    {slot.pokemon ? pokemonName(slot.pokemon.name) : 'Adicionar Pokémon'}
+                  </strong>
+                </button>
+                {slot.pokemon && (
+                  <div className="linear-node-controls">
+                    <TMSelect
+                      pokemon={slot.pokemon}
+                      value={slot.ability}
+                      locked={slot.abilityLocked}
+                      context="no ciclo linear"
+                      onChange={(ability) => {
+                        onSelect(i);
+                        onChange(i, { ability });
+                      }}
+                    />
+                    <div className="cycle-node-actions">
+                      <button
+                        disabled={slot.pokemonLocked}
+                        aria-label={`Trocar Pokémon da posição ${i + 1} no ciclo linear`}
+                        onClick={() => {
+                          onSelect(i);
+                          onSearch(i);
+                        }}
+                      >
+                        <RefreshCw size={13} />
+                        Trocar
+                      </button>
+                      <button
+                        disabled={slot.pokemonLocked || slot.abilityLocked}
+                        className="danger-hover"
+                        aria-label={`Remover Pokémon da posição ${i + 1} no ciclo linear`}
+                        onClick={() => onRemove(i)}
+                      >
+                        <Trash2 size={13} />
+                        Remover
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
               <div className={`linear-reaction ${info.edges[i].status}`}>
                 <ArrowDown size={15} />
                 {info.edges[i].reaction ??

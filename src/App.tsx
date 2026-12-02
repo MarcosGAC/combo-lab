@@ -26,6 +26,7 @@ import { TeamEditor } from './components/TeamEditor';
 import { CycleView } from './components/CycleView';
 import { Recommendations } from './components/Recommendations';
 import { PokemonSearch } from './components/PokemonSearch';
+import { PokemonPlacement } from './components/PokemonPlacement';
 import { PlanModal } from './components/PlanModal';
 import { Modal } from './components/Modal';
 import { Guide, ReactionsReference } from './components/Reference';
@@ -35,6 +36,7 @@ export default function App() {
   const [selected, setSelected] = useState(0);
   const [tab, setTab] = useState<'builder' | 'reactions' | 'guide'>('builder');
   const [search, setSearch] = useState<number | null>(null);
+  const [foundPokemon, setFoundPokemon] = useState<Pokemon | null>(null);
   const [plansOpen, setPlansOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -77,13 +79,23 @@ export default function App() {
     }
     update(target, {
       pokemon,
-      ability: slot.abilityLocked ? slot.ability : (type ?? slot.ability ?? pokemon.types[0]),
+      ability: slot.abilityLocked ? slot.ability : (type ?? pokemon.types[0] ?? slot.ability),
     });
     setSelected(target);
     setSearch(null);
+    setFoundPokemon(null);
     setNotice(
       `${pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)} adicionado à posição ${target + 1}.`,
     );
+  }
+  function remove(index: number) {
+    const slot = team[index];
+    if (slot.pokemonLocked || slot.abilityLocked) {
+      setNotice('Desbloqueie o Pokémon e a TM AOE antes de remover este espaço.');
+      return;
+    }
+    update(index, { pokemon: null, ability: null, pokemonLocked: false, abilityLocked: false });
+    setSelected(index);
   }
   function loadExample() {
     if (team.some((s) => s.pokemonLocked || s.abilityLocked)) {
@@ -193,6 +205,7 @@ export default function App() {
                 </button>
               </div>
             </div>
+            <PokemonSearch inline onPick={setFoundPokemon} />
             <div className="workspace-toolbar">
               <div className="team-name">
                 <span className="team-name-icon">
@@ -246,6 +259,8 @@ export default function App() {
                   selected={selected}
                   onSelect={setSelected}
                   onSearch={setSearch}
+                  onChange={update}
+                  onRemove={remove}
                 />
                 <div className="analysis-strip">
                   <div>
@@ -318,14 +333,12 @@ export default function App() {
                       if (team[target].pokemonLocked)
                         setNotice('Desbloqueie este Pokémon para substituí-lo.');
                       else
-                        document
-                          .querySelector('.recommendation-panel')
-                          ?.scrollIntoView({
-                            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                              ? 'auto'
-                              : 'smooth',
-                            block: 'start',
-                          });
+                        document.querySelector('.recommendation-panel')?.scrollIntoView({
+                          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                            ? 'auto'
+                            : 'smooth',
+                          block: 'start',
+                        });
                     }}
                   >
                     <Plus size={16} />
@@ -386,6 +399,15 @@ export default function App() {
           slot={search}
           onClose={() => setSearch(null)}
           onPick={(p) => pick(p, undefined, search)}
+        />
+      )}
+      {foundPokemon && (
+        <PokemonPlacement
+          pokemon={foundPokemon}
+          team={team}
+          preferred={selected}
+          onClose={() => setFoundPokemon(null)}
+          onConfirm={(target, type) => pick(foundPokemon, type, target)}
         />
       )}
       {plansOpen && (

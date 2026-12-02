@@ -106,7 +106,7 @@ export function Recommendations({
           </div>
         </div>
         <div className="suggestion-label">
-          <span>HABILIDADES COMPATÍVEIS</span>
+          <span>TIPOS DE TM AOE COMPATÍVEIS</span>
           {busy && <LoaderCircle size={13} className="spin" />}
         </div>
         <div className={`type-suggestions ${busy ? 'is-busy' : ''}`}>
@@ -150,7 +150,7 @@ export function Recommendations({
             <span className="muted">Habilidade bloqueada</span>
           ) : (
             <button className="text-button" onClick={() => onAbility(type)} disabled={busy}>
-              Usar habilidade
+              Usar TM AOE
             </button>
           )}
         </div>

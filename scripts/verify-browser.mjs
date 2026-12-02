@@ -17,11 +17,11 @@ try {
   await expect(page.locator('.cycle-state')).toContainText('Ciclo fechado');
   await expect(team()).toHaveCount(6);
   note('Equipe inicial fecha 6/6 no navegador');
-  await page.getByRole('combobox', { name: 'Habilidade de Blastoise' }).selectOption('fairy');
+  await team().first().locator('select').selectOption('fairy');
   await ready();
   await expect(page.locator('.cycle-state')).toContainText('incompatível');
   await page.getByRole('button', { name: 'Bloquear habilidade 1', exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Habilidade de Blastoise' })).toBeDisabled();
+  await expect(team().first().locator('select')).toBeDisabled();
   await page.getByRole('button', { name: 'Bloquear Pokémon 1', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Substituir Pokémon 1', exact: true }),
